@@ -1,0 +1,33 @@
+
+'''
+
+e code est utile pour les ajours dosés et les incertitudes associés
+'''
+import matplotlib.pyplot as plt
+import numpy as np 
+from scipy.optimize import curve_fit  # <--- Ajout pour l'ajustement et les incertitudes
+
+# Données
+n = np.array([0,8,16,24,32,40])
+y = np.array([18.8,88.4,152.2,215.6,287.3,351.2])
+
+# Régression linéaire avec curve_fit
+f_lin = lambda x, a, b: a * x + b
+popt, pcov = curve_fit(f_lin, n, y)
+a, b = popt
+da, db = np.sqrt(np.diag(pcov))  # Incertitudes-types sur a et b
+
+# Calcul de n0 et de son incertitude (Formule de propagation des erreurs)
+n0 = -b / a
+dn0 = n0 * np.sqrt((da/a)**2 + (db/b)**2)  # Incertitude simplifiée sur n0
+
+# Graphique
+x = np.linspace(-10, 50)
+plt.plot(n, y, 'x', color='crimson')
+plt.plot(x, f_lin(x, a, b), '--', color='cornflowerblue')
+plt.axhline(0, color='grey', linestyle=':')
+plt.title('Méthode des ajouts dosés')
+plt.text(-10, 250, f'a = {a:.2f} ± {da:.2f}\nb = {b:.2f} ± {db:.2f}\nn0 = {n0:.2f} ± {dn0:.2f}')
+plt.show()
+
+print(f"n_0 = {n0:.2f} ± {dn0:.2f}")
