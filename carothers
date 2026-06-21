@@ -1,0 +1,42 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Définition de la loi de Carothers
+def carothers(p, r):
+    return (1 + r) / (1 + r - 2 * r * p)
+
+# Génération des points d'avancement p (de 0 à 0.999 pour éviter la division par 0 à r=1, p=1)
+p_vals = np.linspace(0, 0.999, 1000)
+
+# Valeurs de r à tester
+r_vals = [1.0, 0.99, 0.95, 0.90]
+couleurs = ['#e63946', '#f4a261', '#2a9d8f', '#264653']
+
+plt.figure(figsize=(9, 6))
+
+# Tracé des courbes pour chaque valeur de r
+for r, col in zip(r_vals, couleurs):
+    xn = carothers(p_vals, r)
+    label = f"r = {r:.2f} (stœchiométrique)" if r == 1.0 else f"r = {r:.2f}"
+    plt.plot(p_vals, xn, label=label, color=col, linewidth=2)
+
+# Configuration des axes et du style
+plt.title("Effet de l'écart à la stœchiométrie (Loi de Carothers)", fontsize=14, fontweight='bold', pad=15)
+plt.xlabel("Taux d'avancement de la réaction ($p$)", fontsize=12)
+plt.ylabel("Degré de polymérisation moyen $\\bar{X}_n$ (Échelle Log)", fontsize=12)
+
+plt.yscale('log') # Utilisation de l'échelle log pour une meilleure lisibilité
+plt.xlim(0, 1.0)
+plt.ylim(1, 2000)
+
+# Ajout de repères visuels pour le cours
+plt.axvline(x=0.99, color='gray', linestyle='--', alpha=0.5)
+plt.text(0.94, 500, "Zone des hauts\npolymères (p > 0.99)", fontsize=10, color='gray', style='italic')
+
+plt.grid(True, which="both", linestyle=":", alpha=0.6)
+plt.legend(fontsize=11, loc="upper left")
+plt.tight_layout()
+
+# Sauvegarde ou affichage
+# plt.savefig('loi_carothers.png', dpi=300)
+plt.show()
